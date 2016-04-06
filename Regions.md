@@ -17,7 +17,7 @@ Note also, that some features of a parallel state ( ex. "explicit exit", below. 
   * [[QP|Resources#QP]] does not support regions.
   * [[MSM|Resources#Boost_MSM]]: Boost.MSM has possibly the most complete support I've seen. 
   * [[BSC|Resources#Boost_Statechart]]: Boost Statechart has partial support of regions.
-  * `hsm-statechart` will soon have partial support of regions.
+  * `hsm-statechart` (HSM) has some partial support of regions.
 
 # Comparision Table 
 
@@ -78,16 +78,16 @@ I've reproduced it in graphics and text to help with feature descriptions.
 # Region Features 
 
 #### Initial Pseudostate
-*Yes* supported by `hsm-statechart`.
+*Yes*, supported by HSM.
 
-Techinically, the transition from the initial pseudostate to the first state should allow an action. HSM, BSC, MSM all jump straight to the default state. The [MSM guide|Resources#MSM] shows how to simulate a transition with action if needed, which would work for all three systems.
+Techinically, the transition from the initial pseudostate to the first state should allow an action. HSM, BSC, MSM all jump straight to the default state. The [[Resources#MSM|MSM guide]] shows how to simulate a transition with action if needed, which would work for all three systems.
 
 > UML 1.3 (pg.3-130): 
 > A newly-created object takes its top most default transition, originating from the topmost initial pseudostate.... A transition to the enclosing state represents a transition to the initial pseudostate.
 > An initial pseudostate is shown as a small solid filled circle... The initial transition may have an action.
 
 #### Final State
-*No*, not supported by `hsm-statechart` for regions, b/c it does not currently have a way to specify what the completion event would be, nor where it would go.
+*No*, not supported by HSM for regions, b/c it does not currently have a way to specify what the completion event would be, nor where it would go.
 
 > UML 1.3 (pg.3-131)
 > A final state is shown as a circle surrounding a small solid filled circle (a bull’s eye)....
@@ -97,7 +97,7 @@ Techinically, the transition from the initial pseudostate to the first state sho
 > An object that transitions to its outermost final state is terminated.
 
 #### Parallel Entry 
-*Soon?* to be supported by `hsm-statechart`.
+*Soon?* to be supported by HSM.
 
 Describes a transition targeting a parallel state directly, not any of its contained children. The initial transitions in each of state's regions run.
 
@@ -110,9 +110,9 @@ In the diagram above it would be `S1: -e1 >> S2.`
 > entered from outside.
 
 #### Parallel Exit 
-*Soon?* to be supported by `hsm-statechart`.
+*Soon?* to be supported by HSM.
 
-Describe a transition originating from a parallel state directly, not any of its contained children.
+Describes a transition originating from a parallel state directly, not any of its contained children.
 
 In the diagram above it would be `S2: -e1 >> S1.`
 
@@ -122,24 +122,24 @@ In the diagram above it would be `S2: -e1 >> S1.`
 That's a super confusing statement. I interpret it to mean Parallel Exit causes all contained states to exit. But, if a state inside one of the regions handles an event, then the parallel itself doesn't hear about the event, and therefore Parallel Exit doesn't occur.
   
 #### Fork 
-*No*, not supported by `hsm-statechart`.
+*No*, not supported by HSM.
 
 > UML 1.3 (pg.3-137)
 > A bar with multiple transition arrows leaving it maps into a fork pseudostate
   
 #### Join 
-*No*, not supported by `hsm-statechart`.
+*No*, not supported by HSM.
 
 > UML 1.3 (pg.3-137)
 > A bar with multiple transition arrows entering it maps into a join pseudostate.
   
 #### Explicit Entry 
-*No*, not supported by `hsm-statechart`.
+*No*, not supported by HSM.
 #### Explicit Exit 
-*No*, not supported by `hsm-statechart`.
+*No*, not supported by HSM.
 #### Entry Pseudo Point
-*No*, not supported by `hsm-statechart`.
+*No*, not supported by HSM.
 #### Exit Pseudo Point 
-*No*, not supported by `hsm-statechart`.
+*No*, not supported by HSM.
 #### Synchronization  
-*No*, not supported by `hsm-statechart`.
+*No*, not supported by HSM.
