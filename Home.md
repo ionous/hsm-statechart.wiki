@@ -1,14 +1,15 @@
 Welcome to the hsm-statechart wiki!
 
-* [[C++|CPlusPlus]]
+The [[Stop watch|StopWatch]] tutorial provides a good overview of the system for both C and LUA.
+
 * [[Event handlers|EventHandlers]]
 * [[Hsm builder|HsmBuilder]]
 * [[Lua]]
-* [[Stop watch|StopWatch]]
 * [[UML support|UMLSupport]]
 * [[Regions]]
 
 * [[Resources]]
-* [[Changes]]
 
+* [[C++|CPlusPlus]]
 * [[Future Work]]
+* [[Changes]]
