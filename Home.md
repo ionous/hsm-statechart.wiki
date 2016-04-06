@@ -1,11 +1,11 @@
 Welcome to the hsm-statechart wiki!
 
-* [[CPlusPlus]]
-* [[Event Handlers]]
-* [[Hsm Builder]]
+* [[C++|CPlusPlus]]
+* [[Event handlers|EventHandlers]]
+* [[Hsm builder|HsmBuilder]]
 * [[Lua]]
-* [[Stop Watch]]
-* [[UML Support]]
+* [[Stop watch|StopWatch]]
+* [[UML support|UMLSupport]]
 * [[Regions]]
 
 * [[Resources]]
