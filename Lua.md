@@ -82,4 +82,4 @@ end
 ```
 
 # For more information
-Check out the [StopWatch] tutorial, and the [sample code](http://code.google.com/p/hsm-statechart/source/browse/#hg%2Fsamples%2Fhula).
+Check out the [[StopWatch]] tutorial, and the [sample code](http://code.google.com/p/hsm-statechart/source/browse/#hg%2Fsamples%2Fhula).
