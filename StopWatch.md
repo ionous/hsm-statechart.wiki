@@ -14,7 +14,7 @@ It shows how all this is done in both C and Lua. I'll assume you maybe know a li
 
 # Defining the Problem
 
-Conceptually, this simple stopwatch has just two buttons and a dial. One button resets the timer, and the other is a toggle to start and stop the watch. The dial simply shows the elapsed time.
+Conceptually, this simple watch has just two buttons and a display. One button resets the timer, and the other acts as toggle to start and stop the watch. The display shows the elapsed time.
 
 A simple mockup of the watch ( built in [wxLua](http://wxlua.sourceforge.net/index.php) ) looks like this: 
 
@@ -22,7 +22,7 @@ A simple mockup of the watch ( built in [wxLua](http://wxlua.sourceforge.net/ind
 
 # The Model 
 
-In general practice, it's good to separate your models -- the logical objects of your application -- from their behavior. This makes both sides more flexible and reusable. In this example, the following snippets are all we really need for this simple watch.
+In general practice, it's good to separate your models -- the logical objects of your application -- from their behavior. This makes both sides more flexible and reusable. In this example, the following snippets are all we really need to model the watch:
 
 <table>
 <tr><th>C++</th>
@@ -43,50 +43,55 @@ watch= { time =0 }
 </tr>
 <table>
 
-It's hopefully easy to imagine how you'd display the above model in the pictured stopwatch dialog. The big questions are: how do you handle those buttons, and how do you handle updates? And that of course, is what the statechart is for. Keeping the logic of the watch separate from its display, *and* from its model.
+It's probably easy to imagine how you'd display the time from the model in the pictured stopwatch dialog. The bigger questions are: how do you handle the buttons and how do you handle updates? And that's just what the statechart is for. Keeping the behavior of the watch separate from its physical display *and* from its code model.
 
 # The Statechart 
 
-Here's where you might pull out a piece of paper and begin to sketch a statechart  to support all this. Or, you could just look at this handy UML diagram instead:
+Here's where you might pull out a piece of paper and begin to sketch a statechart... or, you could just look at this handy UML diagram instead:
 
 ![Watch chart](http://hsm-statechart.googlecode.com/hg/docs/images/watchchart.jpg)
 
-( In truth, especially with the lua version of `hsm-statechart`, I probably would skip the drawing stage, and go straight to the code. I think you'll see why in a moment. )
+( In truth, especially with the lua version of `hsm-statechart`, I would probably skip the drawing and go straight to coding. I think you'll see why in a moment. )
 
 # Understanding the Chart 
 
-Let's look at the watch chart one state, and one button at a time, and use that as a guide towards the code.
+Let's look at the chart one state and one button at a time. We will then use that information as a guide towards the code.
 
 ## Watch startup  
 
-The top-most state here is called the `Active` state. In this case, when the chart enters the `Active` state, the `entry` event resets the watch time. This puts the watch in a good state to start with.
+The top most state here is called the `Active` state. When the chart enters the `Active` state: the `entry` event resets the watch time. This puts the timer at a good initial value.
 
 In UML statecharts, after `entry` has occurred, a state then enters its initial child state (if any). The initial state is marked always marked with an empty circle and an arrow. 
 
-Since we don't want our batteries to be `Running` down before we even get the watch home, this chart starts out `Stopped`.
+Since we don't want our batteries to be `Running` out before we even get the watch home, this chart starts out `Stopped`.
 
 ## Watch events 
 
-The `entry` event is one of the predefined UML statechart events, and although it doesn't appear here, `exit` is another. For this chart, the remaining three events are all custom events: created specifically to handle the watch logic.  They are:_evt_toggle_, _evt_reset_, and _evt_tick_.
+The `entry` event is one of the predefined UML statechart events; and, although it doesn't appear here, `exit` is another. For this chart, the remaining three events are all custom events: created specifically to handle the watch logic.  They are: _evt_toggle_, _evt_reset_, and _evt_tick_.
 
-`evt_toggle` will get triggered whenever the user presses the watch's toggle button, and `evt_reset` when they press the watch's reset button. `evt_tick`, on the other hand, we'll just send continuously to the watch. This continuous signalling may not be how a real quartz watch would work, but we do it here to show that the outside world -- the code systems that this watch is embedded in -- don't need to know which state the watch is in. The outside code acts generically with respect to the watch, and the watch logic makes up its own mind what to do. 
+`evt_toggle` will get triggered whenever the user presses the watch's toggle button, and `evt_reset` when they press the watch's reset button. `evt_tick`, on the other hand, we'll just send continuously to the watch. 
+
+This continuous signaling may not be how a real quartz watch would work -- when the watch is turned off, the signaling would stop -- but we do it here to show that the program in which this watch is embedded doesn't need to know which state the watch is in. The outside code acts generically with respect to the watch, and the watch logic makes up its own mind what to do. 
 
 Do these events and their behavior as described in the machine make sense?
 
-Well, you can see in the middle of the diagram that _evt_toggle_ moves the machine to `Running` while in `Stopped`, and to `Stopped` while in `Running`. That's the behavior we wanted from the outset. Also, notice, that only the body of `Running` handles the Tick. So, even though Tick is firing madly, the watch time is only updated while the machine is `Running`.
+Well, you can see in the middle of the diagram that _evt_toggle_ moves the machine to `Running` while in `Stopped`, and to `Stopped` while in `Running`. That's the behavior we wanted from the outset. Also notice that the only handler of the Tick is in the body of `Running`. So, even though Tick is firing madly, the watch time only gets updated when the state machine is `Running`.
 
 That seems about right then. Let's hold off on _evt_reset_ for a second, and look at how to implement what we've got so far in code.
 
 # The State Machine 
 
 In all flavors of `hsm-statechart` you need three things:
-1. A chart
-2. A machine to run the chart.
-3. The events to send to the machine.
 
-Let's start with the middle one, then loop around to end with the chart.
+1. A state chart implementation.
+2. A state machine to run the state chart.
+3. The events to send to the state machine.
 
-In the C implementation there are actually two different machine "classes" -- the core `hsm_machine_t`, and a slightly weightier ( by 8 bytes! ) extension `hsm_context_machine_t`. The context machine allows states to have optional per state data, and provides an easy way to give the whole chart access to external data. While we don't *absolutely* need the context machine for this simple example, it does make accessing the watch object easier, so we'll go ahead and use it.
+Let's start with the middle one, then loop around to end with the chart itself.
+
+In the C implementation there are actually two different machine "classes" -- the core `hsm_machine_t`, and a slightly weightier ( by 8 bytes! ) extension `hsm_context_machine_t`. The context machine allows states to have optional per state data, and provides an easy way to give the whole chart access to external data. 
+
+While we don't *absolutely* need the context machine for this simple example, it makes accessing the watch model easier, so we'll go ahead and use it.
 
 ```c
     Watch watch;                        // an instance of our watch model.
@@ -106,13 +111,14 @@ Watch context in the above is just a small struct wrapping the watch data, it lo
 
 ```c
     typedef struct watch_context WatchContext;
+
     struct watch_context {
         hsm_context_t ctx;  // a required system defined structure ( 8 bytes )
         Watch * watch;
     };
 ```
 
-The lua interface is just as easy, except every machine is automatically a context machine, and you pass the chart instead of the top state.
+The Lua interface is just as easy, except every machine is automatically a context machine, and you pass the chart instead of the top state.
 ```lua
   require 'hsm_statechart'
 
@@ -125,10 +131,10 @@ The lua interface is just as easy, except every machine is automatically a conte
 
 # Sending Events 
 
-The `hsm-statechart` code is very flexible. At it's core it has a C based implementation and other layers are built up around that.  Applications can define events pretty much however they want.  In the following examples, I'll use enums for the C side, but note: the lua side uses strings. Really, anything goes.
+The `hsm-statechart` code at it's core has a C based implementation and other layers are built up around that.  Applications can define events pretty much however they want.  In the following examples, I'll use enums for the C side, but note: the Lua side uses strings. Really, anything goes.
 
 <table>
-<tr><th>C++</th>
+<tr><th>C</th>
 <th>Lua</th></tr>
 <tr><td><pre>
 enum watch_events {
@@ -148,6 +154,7 @@ struct hsm_event_rec {
 </pre></td>
 </tr>
 <table>
+
 To create and send an event to the machine is a snap, in C it looks like:
 
 ```c
@@ -244,9 +251,10 @@ hsm_state StoppedStateEvent( hsm_status status )
 ``` 
 
 The `hsm_status` object is a `const *` with three members: 
-  # a pointer to the machine: `hsm`
-  # the currently processing event: `evt`, which is the same event structure we declared above.
-  # the context data for the state: `ctx`, which in this chart is the watch data.
+
+1. a pointer to the machine: `hsm`
+2. the currently processing event: `evt`, which is the same event structure we declared above.
+3. the context data for the state: `ctx`, which in this chart is the watch data.
 
 It's those last two items that make it possible to implement the running state:
 
@@ -254,25 +262,25 @@ It's those last two items that make it possible to implement the running state:
 hsm_state RunningStateEvent( hsm_status status )
 {
     // by default this function does nothing....
-    hsm_state ret=NULL;
+    hsm_state ret = NULL;
     switch (status->evt->type) {
         // but, when the 'toggle' button gets pressed....
         case WATCH_TOGGLE_PRESSED:
             // transition back to the stopped state
-            ret= StoppedState();
+            ret = StoppedState();
         break;
         // also, when a 'tick' is sent, update our timer
         case WATCH_TICK:
         {
             // our event is the tick event
-            TickEvent* tick= (TickEvent*)status->evt;
+            TickEvent* tick = (TickEvent*)status->evt;
             // our context is the watch object
-            Watch* watch=((WatchContext*)status->ctx)->watch;
+            Watch* watch = ((WatchContext*)status->ctx)->watch;
             // tick by this much time
             TickTime ( watch, tick->time );
             // indicate to the statemachine that we've take care of this event
             // this stops the event from being sent to our parent
-            ret= HsmStateHandled();
+            ret = HsmStateHandled();
         }
         break;
     }
@@ -282,7 +290,7 @@ hsm_state RunningStateEvent( hsm_status status )
 
 Notice that in the WATCH_TICK case, the code not only updated the watch, it also returned a special value: `HsmStateHandled` in order to stop the event from moving up the chart. You should return `handled` anytime you've done something as a result of the event, but don't want a transition to a new state to occur. 
 
-As a side note: if you're ever tempted to write a little bit of logic for a child state event, and return NULL to allow the parent state to *also* handle the event -- you probably want to refactor the statechart. It works in code, but it's not how statecharts are intended to function.
+As a side note: if you're ever tempted to write a little bit of logic for a child state event, and then return NULL to allow the parent state to *also* handle the event -- you probably want to refactor the statechart. It works in code, but it's not how statecharts are intended to function.
 
 ## Lua Event Handling 
 
@@ -303,7 +311,7 @@ Stopped, in it's entirety, looks like this:
 
 Short and sweet, no?
 
-In Lua, of course, you can store anything in a table, and that includes functions. For Running, therefore, all we need to do is map the toggle event to the stopped state, and then map the tick event to a function which updates the time.
+In Lua, of course, you can store anything in a table, and that includes functions. For `Running`, therefore, all we need to do is map the toggle event to the stopped state, and then map the tick event to a function which updates the time.
 
 ```lua
      -- while the watch is running:
@@ -312,7 +320,7 @@ In Lua, of course, you can store anything in a table, and that includes function
       evt_toggle = 'stopped',
 
       -- the tick of time updates the watch
-      evt_tick   
+      evt_tick =
         function(watch, time)
           watch.time= watch.time + time
         end,
@@ -325,9 +333,9 @@ In Lua, of course, you can store anything in a table, and that includes function
 
 The one event we held off on was `evt_reset`. For this watch: we want the reset button to both clear the timer, and stop the timer.
 
-As you've seen in the previous code, no state has code handling `evt_reset`. That means the parent state of both 'Running` and `Stopped` will get a chance to handle it. 
+As you've seen in the previous code, neither `Running` nor `Stopped` state has code handling `evt_reset`. That means their shared parent state -- `Active`  -- will get a chance to handle the event instead. 
 
-In the chart, `Active` is that parent state. It contains both `Running` and `Stopped`. So, let's see its event handler:
+So, let's see `Active's` event handler:
 
 ```c
 hsm_state ActiveStateEvent( hsm_status status )
@@ -345,9 +353,11 @@ hsm_state ActiveStateEvent( hsm_status status )
 }
 ```
 
-That self-transition, the little curved arrow in the statechart diagram at the start of the tutorial, triggers one very specific behavior. The state exits, and then re-enters itself.  This re-entry is completely indistinguishable from when the watch was started.  The Active state's entry function is called, and then the machine moves into the Stopped state. This behavior, therefore, provides exactly what we want.
+The self-transition -- `Active` returning itself, depicted in our initial statechart diagram as the little curved arrow -- triggers one very specific behavior: the state exits, and then re-enters itself.  
 
-For completeness, sake here is Active's entry function:
+This re-entry is completely indistinguishable from the watch's initialization. The `Active` state's entry function is called, and then the machine moves into the `Stopped` state. This provides the behavior we want: the timer is reset.
+
+For completeness sake here is Active's entry function:
 
 ```c
 hsm_context ActiveStateEnter( hsm_status status )
@@ -360,10 +370,9 @@ hsm_context ActiveStateEnter( hsm_status status )
 
 So, that's all nice and everything, but how do these functions actually get called at the right time?
 
-
 # Implementing the Chart 
 
-The last and final step is to declare the chart as a whole: to show how the states interrelate, and define how the hierarchy works.
+The last and final step is to declare the chart as a whole: to show how the states interrelate and to define the hierarchy.
 
 ## Chart of the C 
 
@@ -371,11 +380,11 @@ In the core hsm-statechart API, hierarchy is defined via macros. These macros al
 ```c
 // all of the HSM_STATE* macros take: 
 //    1. the state being declared;
-//    2. the state's parent state;
-//    3. an initial child state to move into first, or zero.
+//    2. the state's parent;
+//    3. the state's initial child state, or zero if there are no children.
 //
-// the only difference b/t HSM_STATE_ENTER and HSM_STATE is that HSM_ENTER 
-// declares a callback that gets called whenever the state gets entered...
+// the only difference b/t HSM_STATE_ENTER and HSM_STATE is that HSM_STATE_ENTER 
+// allows a callback triggered whenever the state is entered...
 // 
 HSM_STATE_ENTER( ActiveState, HsmTopState, StoppedState );
     HSM_STATE( StoppedState, ActiveState, 0 );
@@ -383,9 +392,9 @@ HSM_STATE_ENTER( ActiveState, HsmTopState, StoppedState );
 
 ```
 
-Believe it or not, we are finally done. We've seen the machine that uses this chart, we've defined all of our events, and triggered them at appropriate times, and we've also implemented all the handlers which get called for each state and each event.
+Believe it or not, we're done. We've seen the machine that uses this chart, we've defined all of our events, and triggered them at appropriate times, and we've also implemented all the handlers which get called for each state and each event.
 
-If you want to see the complete source for this example, just take a look at the watch1_enum_events.c sample code, included in the source, and also: [here](http://code.google.com/p/hsm-statechart/source/browse/samples/watch1_enum_events.c).
+If you want to see the complete source for this example, take a look at the [sample code](http://code.google.com/p/hsm-statechart/source/browse/samples/watch1_enum_events.c).
 
 ## Lovely Lua 
 
@@ -395,19 +404,19 @@ There's really no way to break it down into parts, so here it is, finally, all a
 
 ```lua
 local stop_watch_chart= {
-  -- each state is represented as a table
-  -- active is the top-most state
+  -- each state is represented as a table;
+  -- 'active' is the top-most state.
   active= {
-    -- entry to the active state clears the watch timer
-    -- the watch is provided by machines using this chart
-    entry
+    -- entry to the active state clears the watch timer.
+    -- ( note: the watch object is sent by users of the chart )
+    entry =
       function(watch) 
         watch.time=0
         return watch
       end,
 
-    -- reset causes a self transition which re-enters active
-    -- and clears the time no matter which state the machine is in
+    -- reset causes a self transition which re-enters active;
+    -- this clears the time no matter which state the machine is in.
     evt_reset = 'active',  
 
     -- the active state is stopped by default:
@@ -415,17 +424,17 @@ local stop_watch_chart= {
 
     -- while the watch is stopped: 
     stopped = {
-      -- the toggle button starts the watch running
+      -- the toggle button starts the watch running:
       evt_toggle = 'running',
     },
 
     -- while the watch is running:
     running = {
-      -- the toggle button stops the watch
+      -- the toggle button stops the watch:
       evt_toggle = 'stopped',
 
-      -- the tick of time updates the watch
-      evt_tick   
+      -- the tick updates the watch time:
+      evt_tick =
         function(watch, time)
           watch.time= watch.time + time
         end,
@@ -434,6 +443,6 @@ local stop_watch_chart= {
 }
 ```
 
-Like the C version, tthe complete sample is included in the source, and it's [also here](http://code.google.com/p/hsm-statechart/source/browse/samples/hula/watch.lua).
+Like the C version, the complete sample is included in the source, and it's [also here](http://code.google.com/p/hsm-statechart/source/browse/samples/hula/watch.lua).
 
 The [wxLua version](http://code.google.com/p/hsm-statechart/source/browse/samples/hula/watch.wx.wlua) has the exact same statechart, and the same watch model, but uses a dialog to gather input from the user, and display the watch's time.
