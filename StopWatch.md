@@ -27,7 +27,6 @@ flexible and reusable. In this example, the following snippets are all we really
 
 <table>
 <tr><th>C++</th>
-<th></th>
 <th>Lua</th></tr>
 <tr><td><pre>
 class Watch
@@ -39,7 +38,6 @@ private:
     float time;
 };</pre>
 </td>
-<td></td>
 <td>
 watch= { time =0 }
 </td>
@@ -132,7 +130,6 @@ The `hsm-statechart` code is very flexible. At it's core it has a C based implem
 
 <table>
 <tr><th>C++</th>
-<th></th>
 <th>Lua</th></tr>
 <tr><td><pre>
 enum watch_events {
@@ -146,7 +143,6 @@ struct hsm_event_rec {
 };
 </pre>
 </td>
-<td></td>
 <td><pre>
 -- in lua you don't have to predeclare events 
 -- they're simply strings: "evt_reset", "evt_toggle", "evt_tick"
