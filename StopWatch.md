@@ -20,10 +20,9 @@ A simple mockup of the watch ( built in [wxLua](http://wxlua.sourceforge.net/ind
 
 ![Watch](http://hsm-statechart.googlecode.com/hg/docs/images/watch1.jpg)
 
-# The Stop Watch 
+# The Model 
 
-In general practice, it's good to separate your models -- the logical objects of your application -- from their behavior. This makes both sides more 
-flexible and reusable. In this example, the following snippets are all we really need for this simple watch.
+In general practice, it's good to separate your models -- the logical objects of your application -- from their behavior. This makes both sides more flexible and reusable. In this example, the following snippets are all we really need for this simple watch.
 
 <table>
 <tr><th>C++</th>
