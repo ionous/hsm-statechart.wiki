@@ -2,7 +2,7 @@ hsm-statechart is a fast, lightweight, state machine implementation written in C
 
 # Motivation
 
-There are other statechart implementations out there, so what's so good about hsm-statechart?
+There are [[other statechart|Resources]] implementations out there, so what's so good about hsm-statechart?
 
 1. A liberal license for games and indie development. 
 1. The creation of state machines directly in code. 
