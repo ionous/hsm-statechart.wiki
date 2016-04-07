@@ -1,6 +1,6 @@
 Comparison of hsm-statechart with UML statecharts.
 
-What follows is a list of features from UML statecharts^[1]^ and how they are implemented (or not) in `hsm-statechart`. 
+What follows is a list of features from UML statecharts<sup>1</sup> and how they are implemented (or not) in `hsm-statechart`. 
  
 # Simple states 
 *Yes*. A simple state is a state with no sub-states.
@@ -106,9 +106,9 @@ hsm_context HelperStateEnter( hsm_status status )
 # Events
 *Yes*. Events are signals which cause a statemachine to transition from one state to the next.
 
-EventHandlers in `hsm-statechart` are modeled with function callbacks. All events for a given state flow through the same callback function. The various [HSM_STATE](http://code.google.com/p/hsm-statechart/source/browse/hsm/hsm_state.h) macros define a StateDescriptor and designate the callback function.
+Event handlers in `hsm-statechart` are modeled with function callbacks. All events for a given state flow through the same callback function. The various [HSM_STATE](http://code.google.com/p/hsm-statechart/source/browse/hsm/hsm_state.h) macros define a StateDescriptor and designate the callback function.
 
-See EventHandlers for more specific info, but an example handler is: 
+See [[EventHandlers]] for more specific info, but an example handler is: 
 ```c
   hsm_state CargoStateEvent( hsm_status status )
   {
@@ -126,7 +126,7 @@ See EventHandlers for more specific info, but an example handler is:
 ## Actions 
 *Yes*. Actions are behaviors that a state can take in response to events. 
 
-Since `hsm-statechart` models EventHandlers as functions, it's easy to write ( or call ) actions using procedural code.
+Since `hsm-statechart` models event handlers as functions, it's easy to write ( or call ) actions using procedural code.
 
 Note: In order to tell the statemachine that the event has been taken care of, the event handler needs to return a special token state: `HsmStateHandled`.  This token is particular to the `hsm-statechart' implementation. Other statemachine systems have their own ways of doing this.
 
@@ -171,22 +171,26 @@ In `hsm-statechart` transitions can only happen as the result of events. In fact
  
 ## Order of transition, enter, exit 
 *Non-standard*.  In UML the sequence of operations is supposed to be ( leaving all complications aside ):
-* find the appropriate transition
-* exit appropriate active state(s) running their exit actions, 
-* run the transition actions,
-* enter the target state(s) running their their enter actions.
 
-Since `hsm-statechart` uses a returned `next_state` from the [EventHandlers event handler], but it's the EventHandler that runs the transition, the net result is:
+1. find the appropriate transition
+2. exit appropriate active state(s) running their exit actions, 
+3. run the transition actions,
+4. enter the target state(s) running their their enter actions.
+
+Since `hsm-statechart` uses a returned `next_state` from the [[event handler|EventHandlers]], but it's the handler that runs the transition actions, the net result is:
 * run the event handler
-* user code runs the transition actions
+* user code finds the transition ( 1 )
+* **user code runs transition actions** ( 3 )
 * user code returns the desired next state
-* the machine exits all appropriate active states running their exit callbacks
-* the machine enters all target states running their enter callbacks
+* the machine exits all appropriate states, running their exit actions ( 2 )
+* the machine enters all target states running their enter actions ( 4 )
+
+Some other statechart implementations also have this same re-ordering. 
 
 ## Conflicting transitions 
 *Implementation defined*.  So far as I understand, the UML spec leaves the handling of conflicting transitions up to the implementation. 
 
-With `hsm-statechart` the transition taken is to the state returned from the [EventHandlers event handler].
+With `hsm-statechart` the transition taken is to the state returned from the [[event handler|EventHandlers]].
 
 ## Internal vs. External 
 *Partial*. All transitions are internal, except self-transitions which  exit and re-enter the state. 
