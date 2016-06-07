@@ -1,4 +1,10 @@
-hsm-statechart is a fast, lightweight, state machine implementation written in C, based on UML statecharts.
+hsm-statechart is a fast, lightweight, state machine implementation based on UML statecharts.
+
+# Status of the code
+
+The C code and Lua wrapper haven't been touched in quite a while. It works though, and could provide a starting point ( or solution! ) for some folks. 
+
+The AngularJs code is new as of May 2016. It's based on the same core algorithms, extended for parallel region support.
 
 # Motivation
 
@@ -23,6 +29,3 @@ The [[UML guide|UMLSupport]] ( and [[Regions]] ) compares `hsm-statechart`'s imp
 
 There's also some thoughts on [[Future Work]] and [[C++|CPlusPlus]] extensions, as well as a short list of [[Changes]] from prior versions.
 
-# Status of the code
-
-The project hasn't been updated in quite a while. It still works, though, and could provide a good solution or starting point for some folks.
